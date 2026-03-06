@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dilip Varma | Thumbnail Designer</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg-secondary: #12121a;
+      --fg: #f0f0f5;
+      --muted: #6b6b80;
+      --accent: #ff5f3a;
+      --accent-glow: rgba(255, 95, 58, 0.3);
+      --card: #16161f;
+      --border: #2a2a3a;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Space Grotesk', sans-serif;
+      background: var(--bg);
+      color: var(--fg);
+      overflow-x: hidden;
+    }
+
+    .font-display {
+      font-family: 'Syne', sans-serif;
+    }
+
+    /* Background effects */
+    .bg-grid {
+      background-image: 
+        linear-gradient(rgba(255, 95, 58, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 95, 58, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .bg-gradient-radial {
+      background: 
+        radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-glow), transparent),
+        radial-gradient(ellipse 60% 40% at 80% 50%, rgba(100, 60, 255, 0.1), transparent),
+        var(--bg);
+    }
+
+    .floating-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.4;
+      animation: float 20s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      25% { transform: translate(30px, -30px) scale(1.05); }
+      50% { transform: translate(-20px, 20px) scale(0.95); }
+      75% { transform: translate(20px, 10px) scale(1.02); }
+    }
+
+    /* Reveal animations */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .reveal-delay-1 { transition-delay: 0.1s; }
+    .reveal-delay-2 { transition-delay: 0.2s; }
+    .reveal-delay-3 { transition-delay: 0.3s; }
+    .reveal-delay-4 { transition-delay: 0.4s; }
+
+    /* Button styles */
+    .btn-primary {
+      background: var(--accent);
+      color: var(--bg);
+      padding: 16px 32px;
+      font-weight: 600;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transform: translateX(-100%);
+      transition: transform 0.5s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 40px var(--accent-glow);
+    }
+
+    .btn-primary:hover::before {
+      transform: translateX(100%);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Portfolio card */
+    .portfolio-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.3s, box-shadow 0.4s;
+    }
+
+    .portfolio-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .portfolio-card img {
+      transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .portfolio-card:hover img {
+      transform: scale(1.08);
+    }
+
+    /* Input styles */
+    .input-field {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 20px;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: 16px;
+      width: 100%;
+      transition: border-color 0.3s, box-shadow 0.3s;
+    }
+
+    .input-field::placeholder {
+      color: var(--muted);
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    /* Nav link */
+    .nav-link {
+      position: relative;
+      color: var(--muted);
+      transition: color 0.3s;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background: var(--accent);
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-link:hover {
+      color: var(--fg);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Stat counter */
+    .stat-number {
+      background: linear-gradient(135deg, var(--fg) 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Marquee */
+    .marquee {
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-content {
+      display: inline-block;
+      animation: marquee 30s linear infinite;
+    }
+
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Service card */
+    .service-card {
+      background: linear-gradient(135deg, var(--card) 0%, var(--bg-secondary) 100%);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 32px;
+      transition: transform 0.3s, border-color 0.3s;
+    }
+
+    .service-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--accent);
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body class="bg-grid">
+  <!-- Floating orbs -->
+  <div class="floating-orb" style="width: 400px; height: 400px; background: var(--accent); top: 10%; left: -10%;"></div>
+  <div class="floating-orb" style="width: 300px; height: 300px; background: #643cff; top: 60%; right: -5%; animation-delay: -5s;"></div>
+  <div class="floating-orb" style="width: 200px; height: 200px; background: #00d4aa; bottom: 10%; left: 30%; animation-delay: -10s;"></div>
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-80 backdrop-blur-md" style="background: rgba(10, 10, 15, 0.8);">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="#" class="font-display text-2xl font-bold">
+        <span style="color: var(--accent);">D</span>ilip<span style="color: var(--muted);">.</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8">
+        <a href="#work" class="nav-link text-sm font-medium tracking-wide">Work</a>
+        <a href="#services" class="nav-link text-sm font-medium tracking-wide">Services</a>
+        <a href="#about" class="nav-link text-sm font-medium tracking-wide">About</a>
+        <a href="#contact" class="btn-primary text-sm">Get in Touch</a>
+      </div>
+      <button id="mobile-menu-btn" class="md:hidden p-2" aria-label="Open menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+    <!-- Mobile menu -->
+    <div id="mobile-menu" class="md:hidden hidden px-6 pb-6">
+      <div class="flex flex-col gap-4">
+        <a href="#work" class="nav-link text-sm font-medium tracking-wide">Work</a>
+        <a href="#services" class="nav-link text-sm font-medium tracking-wide">Services</a>
+        <a href="#about" class="nav-link text-sm font-medium tracking-wide">About</a>
+        <a href="#contact" class="btn-primary text-sm text-center">Get in Touch</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="min-h-screen flex items-center bg-gradient-radial pt-20">
+    <div class="max-w-7xl mx-auto px-6 py-20">
+      <div class="max-w-4xl">
+        <p class="reveal text-sm font-medium tracking-widest uppercase mb-4" style="color: var(--accent);">Thumbnail Designer for Creators</p>
+        <h1 class="reveal reveal-delay-1 font-display text-5xl md:text-7xl lg:text-8xl font-extrabold leading-none mb-6">
+          Thumbnails that
+          <span class="block" style="color: var(--accent);">stop the scroll.</span>
+        </h1>
+        <p class="reveal reveal-delay-2 text-lg md:text-xl max-w-2xl mb-10" style="color: var(--muted);">
+          I design eye-catching thumbnails that boost your CTR and help your content stand out in a crowded feed. Let's make your videos impossible to ignore.
+        </p>
+        <div class="reveal reveal-delay-3 flex flex-wrap gap-4">
+          <a href="#contact" class="btn-primary">Start a Project</a>
+          <a href="#work" class="px-8 py-4 border rounded font-medium transition-all hover:bg-white hover:bg-opacity-5" style="border-color: var(--border);">View Portfolio</a>
+        </div>
+        
+        <!-- Stats -->
+        <div class="reveal reveal-delay-4 grid grid-cols-3 gap-8 mt-16 pt-8" style="border-top: 1px solid var(--border);">
+          <div>
+            <p class="stat-number font-display text-3xl md:text-4xl font-bold">500+</p>
+            <p class="text-sm mt-1" style="color: var(--muted);">Thumbnails Delivered</p>
+          </div>
+          <div>
+            <p class="stat-number font-display text-3xl md:text-4xl font-bold">35%</p>
+            <p class="text-sm mt-1" style="color: var(--muted);">Avg. CTR Increase</p>
+          </div>
+          <div>
+            <p class="stat-number font-display text-3xl md:text-4xl font-bold">48h</p>
+            <p class="text-sm mt-1" style="color: var(--muted);">Turnaround Time</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Marquee -->
+  <div class="py-6 overflow-hidden" style="background: var(--card); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="marquee">
+      <div class="marquee-content font-display text-2xl font-bold tracking-wide" style="color: var(--muted);">
+        <span class="mx-8">YOUTUBE THUMBNAILS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">TWITCH OVERLAYS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">SOCIAL MEDIA GRAPHICS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">BRAND IDENTITIES</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">YOUTUBE THUMBNAILS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">TWITCH OVERLAYS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">SOCIAL MEDIA GRAPHICS</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+        <span class="mx-8">BRAND IDENTITIES</span>
+        <span class="mx-8" style="color: var(--accent);">*</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Work Section -->
+  <section id="work" class="py-24 md:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal mb-16">
+        <p class="text-sm font-medium tracking-widest uppercase mb-4" style="color: var(--accent);">Selected Work</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold">Recent Projects</h2>
+      </div>
+      
+      <div class="grid md:grid-cols-2 gap-8" id="portfolio-grid">
+        <!-- Portfolio items will be injected via JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Services Section -->
+  <section id="services" class="py-24 md:py-32" style="background: var(--bg-secondary);">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="reveal mb-16 text-center max-w-2xl mx-auto">
+        <p class="text-sm font-medium tracking-widest uppercase mb-4" style="color: var(--accent);">What I Offer</p>
+        <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">Services</h2>
+        <p style="color: var(--muted);">Tailored design solutions to help your content perform better and look professional.</p>
+      </div>
+      
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="reveal service-card">
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center mb-6" style="background: var(--accent-glow);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect>
+              <line x1="8" y1="21" x2="16" y2="21"></line>
+              <line x1="12" y1="17" x2="12" y2="21"></line>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-bold mb-3">YouTube Thumbnails</h3>
+          <p class="text-sm leading-relaxed" style="color: var(--muted);">Click-worthy thumbnails designed to maximize your CTR. I research your niche and create visuals that resonate with your audience.</p>
+          <p class="mt-4 font-display text-2xl font-bold" style="color: var(--accent);">From $50</p>
+        </div>
+        
+        <div class="reveal reveal-delay-1 service-card">
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center mb-6" style="background: var(--accent-glow);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+              <polyline points="2 17 12 22 22 17"></polyline>
+              <polyline points="2 12 12 17 22 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-bold mb-3">Thumbnail Packages</h3>
+          <p class="text-sm leading-relaxed" style="color: var(--muted);">Monthly retainer for consistent creators. Get priority scheduling, bulk pricing, and a dedicated design partner.</p>
+          <p class="mt-4 font-display text-2xl font-bold" style="color: var(--accent);">From $400/mo</p>
+        </div>
+        
+        <div class="reveal reveal-delay-2 service-card">
+          <div class="w-12 h-12 rounded-lg flex items-center justify-center mb-6" style="background: var(--accent-glow);">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2">
+              <path d="M12 19l7-7 3 3-7 7-3-3z"></path>
+              <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"></path>
+              <path d="M2 2l7.586 7.586"></path>
+              <circle cx="11" cy="11" r="2"></circle>
+            </svg>
+          </div>
+          <h3 class="font-display text-xl font-bold mb-3">Brand Design</h3>
+          <p class="text-sm leading-relaxed" style="color: var(--muted);">Complete visual identity for your channel. Logo, banners, overlays, and a cohesive style guide for your brand.</p>
+          <p class="mt-4 font-display text-2xl font-bold" style="color: var(--accent);">From $300</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="py-24 md:py-32">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="grid md:grid-cols-2 gap-16 items-center">
+        <div class="reveal">
+          <div class="relative">
+            <div class="aspect-square rounded-lg overflow-hidden" style="background: linear-gradient(135deg, var(--card) 0%, var(--bg-secondary) 100%); border: 1px solid var(--border);">
+              <div class="absolute inset-0 flex items-center justify-center">
+                <div class="text-center">
+                  <div class="w-32 h-32 mx-auto rounded-full mb-6 flex items-center justify-center" style="background: var(--accent-glow); border: 2px solid var(--accent);">
+                    <span class="font-display text-5xl font-bold" style="color: var(--accent);">DV</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="absolute -bottom-6 -right-6 p-4 rounded-lg" style="background: var(--card); border: 1px solid var(--border);">
+              <p class="font-display text-3xl font-bold" style="color: var(--accent);">5+ Years</p>
+              <p class="text-sm" style="color: var(--muted);">Experience</p>
+            </div>
+          </div>
+        </div>
+        
+        <div>
+          <p class="reveal text-sm font-medium tracking-widest uppercase mb-4" style="color: var(--accent);">About Me</p>
+          <h2 class="reveal reveal-delay-1 font-display text-4xl md:text-5xl font-bold mb-6">Dilip Varma</h2>
+          <div class="reveal reveal-delay-2 space-y-4" style="color: var(--muted);">
+            <p>I'm a thumbnail designer specializing in YouTube and social media content. With over 5 years of experience, I've helped creators across gaming, education, lifestyle, and tech niches dramatically improve their click-through rates.</p>
+            <p>My approach combines data-driven design principles with creative storytelling. Every thumbnail I create is strategically designed to capture attention and communicate value in under a second.</p>
+            <p>When I'm not designing, you'll find me analyzing trending content, studying audience psychology, and continuously refining my craft to stay ahead of platform algorithms.</p>
+          </div>
+          <div class="reveal reveal-delay-3 mt-8 flex flex-wrap gap-3">
+            <span class="px-4 py-2 rounded-full text-sm font-medium" style="background: var(--card); border: 1px solid var(--border);">Photoshop</span>
+            <span class="px-4 py-2 rounded-full text-sm font-medium" style="background: var(--card); border: 1px solid var(--border);">Illustrator</span>
+            <span class="px-4 py-2 rounded-full text-sm font-medium" style="background: var(--card); border: 1px solid var(--border);">After Effects</span>
+            <span class="px-4 py-2 rounded-full text-sm font-medium" style="background: var(--card); border: 1px solid var(--border);">Figma</span>
+            <span class="px-4 py-2 rounded-full text-sm font-medium" style="background: var(--card); border: 1px solid var(--border);">Blender</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="py-24 md:py-32" style="background: var(--bg-secondary);">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="max-w-4xl mx-auto">
+        <div class="reveal text-center mb-12">
+          <p class="text-sm font-medium tracking-widest uppercase mb-4" style="color: var(--accent);">Get in Touch</p>
+          <h2 class="font-display text-4xl md:text-5xl font-bold mb-4">Let's Work Together</h2>
+          <p style="color: var(--muted);">Ready to level up your thumbnails? Fill out the form below and I'll get back to you within 24 hours.</p>
+        </div>
+        
+        <form id="contact-form" action="https://formsubmit.co/dilipvarma2006@gmail.com" method="POST" class="reveal reveal-delay-1 p-8 md:p-12 rounded-lg" style="background: var(--card); border: 1px solid var(--border);">
+          <input type="hidden" name="_subject" value="New Thumbnail Project Inquiry">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_template" value="table">
+          
+          <div class="grid md:grid-cols-2 gap-6 mb-6">
+            <div>
+              <label for="name" class="block text-sm font-medium mb-2">Name</label>
+              <input type="text" id="name" name="name" required class="input-field" placeholder="Your name">
+            </div>
+            <div>
+              <label for="email" class="block text-sm font-medium mb-2">Email</label>
+              <input type="email" id="email" name="email" required class="input-field" placeholder="your@email.com">
+            </div>
+          </div>
+          
+          <div class="mb-6">
+            <label for="service" class="block text-sm font-medium mb-2">Service Needed</label>
+            <select id="service" name="service" required class="input-field">
+              <option value="" disabled selected>Select a service</option>
+              <option value="YouTube Thumbnail">YouTube Thumbnail</option>
+              <option value="Thumbnail Package">Thumbnail Package (Monthly)</option>
+              <option value="Brand Design">Brand Design</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          
+          <div class="mb-6">
+            <label for="budget" class="block text-sm font-medium mb-2">Budget Range</label>
+            <select id="budget" name="budget" class="input-field">
+              <option value="" disabled selected>Select your budget</option>
+              <option value="$50-$100">$50 - $100</option>
+              <option value="$100-$250">$100 - $250</option>
+              <option value="$250-$500">$250 - $500</option>
+              <option value="$500+">$500+</option>
+              <option value="Monthly Retainer">Monthly Retainer</option>
+            </select>
+          </div>
+          
+          <div class="mb-8">
+            <label for="message" class="block text-sm font-medium mb-2">Project Details</label>
+            <textarea id="message" name="message" rows="5" required class="input-field" placeholder="Tell me about your project, channel niche, and any specific requirements..."></textarea>
+          </div>
+          
+          <button type="submit" class="btn-primary w-full text-center">Send Message</button>
+          
+          <p class="mt-4 text-center text-sm" style="color: var(--muted);">
+            Or email me directly at <a href="mailto:dilipvarma2006@gmail.com" class="underline" style="color: var(--accent);">dilipvarma2006@gmail.com</a>
+          </p>
+        </form>
+        
+        <!-- Success message -->
+        <div id="success-message" class="hidden p-8 rounded-lg text-center" style="background: var(--card); border: 1px solid var(--border);">
+          <div class="w-16 h-16 mx-auto mb-4 rounded-full flex items-center justify-center" style="background: rgba(0, 212, 170, 0.2);">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#00d4aa" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <h3 class="font-display text-2xl font-bold mb-2">Message Sent</h3>
+          <p style="color: var(--muted);">Thanks for reaching out! I'll get back to you within 24 hours.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="py-12" style="border-top: 1px solid var(--border);">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-8">
+          <a href="#" class="font-display text-xl font-bold">
+            <span style="color: var(--accent);">D</span>ilip<span style="color: var(--muted);">.</span>
+          </a>
+          <p class="text-sm" style="color: var(--muted);">2024 All rights reserved.</p>
+        </div>
+        <div class="flex items-center gap-6">
+          <a href="mailto:dilipvarma2006@gmail.com" class="p-3 rounded-lg transition-colors hover:bg-white hover:bg-opacity-5" aria-label="Email">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </a>
+          <a href="#" class="p-3 rounded-lg transition-colors hover:bg-white hover:bg-opacity-5" aria-label="Twitter">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z"></path>
+            </svg>
+          </a>
+          <a href="#" class="p-3 rounded-lg transition-colors hover:bg-white hover:bg-opacity-5" aria-label="Instagram">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+          </a>
+          <a href="#" class="p-3 rounded-lg transition-colors hover:bg-white hover:bg-opacity-5" aria-label="YouTube">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"></path>
+              <polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"></polygon>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Portfolio data
+    const portfolioData = [
+      {
+        title: "Gaming Channel Rebrand",
+        category: "YouTube Thumbnail",
+        image: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&h=450&fit=crop",
+        ctr: "42% CTR Increase"
+      },
+      {
+        title: "Tech Review Series",
+        category: "Thumbnail Package",
+        image: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=800&h=450&fit=crop",
+        ctr: "38% CTR Increase"
+      },
+      {
+        title: "Educational Content",
+        category: "YouTube Thumbnail",
+        image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?w=800&h=450&fit=crop",
+        ctr: "55% CTR Increase"
+      },
+      {
+        title: "Lifestyle Vlogger",
+        category: "Brand Design",
+        image: "https://images.unsplash.com/photo-1611162616305-c69b3fa7fbe0?w=800&h=450&fit=crop",
+        ctr: "29% CTR Increase"
+      }
+    ];
+
+    // Render portfolio
+    const portfolioGrid = document.getElementById('portfolio-grid');
+    
+    portfolioData.forEach((item, index) => {
+      const card = document.createElement('div');
+      card.className = `reveal reveal-delay-${index % 3}`;
+      card.innerHTML = `
+        <div class="portfolio-card">
+          <div class="aspect-video overflow-hidden">
+            <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" loading="lazy">
+          </div>
+          <div class="p-6">
+            <p class="text-xs font-medium tracking-widest uppercase mb-2" style="color: var(--accent);">${item.category}</p>
+            <h3 class="font-display text-xl font-bold mb-2">${item.title}</h3>
+            <p class="text-sm" style="color: var(--muted);">${item.ctr}</p>
+          </div>
+        </div>
+      `;
+      portfolioGrid.appendChild(card);
+    });
+
+    // Mobile menu toggle
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Close mobile menu when clicking a link
+    mobileMenu.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        mobileMenu.classList.add('hidden');
+      });
+    });
+
+    // Scroll reveal
+    const revealElements = document.querySelectorAll('.reveal');
+    
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('active');
+        }
+      });
+    }, {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    });
+
+    revealElements.forEach(el => revealObserver.observe(el));
+
+    // Form submission handling
+    const contactForm = document.getElementById('contact-form');
+    const successMessage = document.getElementById('success-message');
+    
+    contactForm.addEventListener('submit', function(e) {
+      // The form will submit normally to formsubmit.co
+      // We show success message after submission
+      setTimeout(() => {
+        contactForm.classList.add('hidden');
+        successMessage.classList.remove('hidden');
+      }, 500);
+    });
+
+    // Smooth scroll for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const target = document.querySelector(this.getAttribute('href'));
+        if (target) {
+          target.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start'
+          });
+        }
+      });
+    });
+
+    // Navbar background on scroll
+    const nav = document.querySelector('nav');
+    let lastScroll = 0;
+    
+    window.addEventListener('scroll', () => {
+      const currentScroll = window.pageYOffset;
+      
+      if (currentScroll > 100) {
+        nav.style.boxShadow = '0 4px 30px rgba(0, 0, 0, 0.3)';
+      } else {
+        nav.style.boxShadow = 'none';
+      }
+      
+      lastScroll = currentScroll;
+    });
+  </script>
+</body>
+</html>
